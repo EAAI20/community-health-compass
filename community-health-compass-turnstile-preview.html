@@ -197,8 +197,12 @@
             <h2>Community Compass Assistant</h2>
             <p class="muted">Ask about food, housing, transportation, employment, healthcare, and other community
                 resources. Do not enter personal or medical information.</p>
-            <p class="notice"><strong>AI connection:</strong> The secure Azure public endpoint must be deployed before
-                live AI responses are available. The resource guide below works in the meantime.</p>
+            <p class="notice">
+  <strong>AI connection: Live!</strong>
+  Community Compass AI is connected through our secure Azure backend
+  and Cloudflare verification. Ask your question below to explore
+  community resources. Always confirm availability with providers.
+</p>
             <div class="quick" id="quickTopics"><button type="button"
                     data-question="Food assistance near 77479">Food</button><button type="button"
                     data-question="Employment resources near 77479">Employment</button><button type="button"
@@ -214,8 +218,7 @@
      class="card status"
      role="status"
      aria-live="polite"
-     style="max-height: 550px; overflow-y: auto; overflow-wrap: anywhere; line-height: 1.7; padding: 20px;">Enter a question to get started.
-                Live AI requires deployment of the protected public endpoint.</div>
+     style="max-height: 550px; overflow-y: auto; overflow-wrap: anywhere; line-height: 1.7; padding: 20px;">Ask Community Compass AI a question above. Your response will appear here.</div>
         </section>
         <section class="panel">
             <h2>Need help now?</h2>
@@ -269,7 +272,7 @@ function displayAIResponse(text) {
             element.textContent = "• " + line.slice(2);
         } else {
             element = document.createElement("p");
-            element.textContent = line;
+            formatAIText(element, line);
         }
 
         element.style.margin = "10px 0";
@@ -278,6 +281,32 @@ function displayAIResponse(text) {
 
     panel.scrollTop = 0;
 }    
+function formatAIText(element, text) {
+    const pattern = /(\*\*[^*]+\*\*|https?:\/\/[^\s<]+)/g;
+    const parts = text.split(pattern);
+
+    for (const part of parts) {
+        if (!part) continue;
+
+        if (part.startsWith("**") && part.endsWith("**")) {
+            const bold = document.createElement("strong");
+            bold.textContent = part.slice(2, -2);
+            element.appendChild(bold);
+
+        } else if (/^https?:\/\//.test(part)) {
+            const link = document.createElement("a");
+            link.href = part;
+            link.textContent = part;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            element.appendChild(link);
+
+        } else {
+            element.appendChild(document.createTextNode(part));
+        }
+    }
+}
+
     </script>
 </body>
 
