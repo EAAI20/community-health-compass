@@ -269,7 +269,8 @@ function displayAIResponse(text) {
             element.textContent = line.slice(2);
         } else if (line.startsWith("- ")) {
             element = document.createElement("p");
-            element.textContent = "• " + line.slice(2);
+            element.appendChild(document.createTextNode("• "));
+formatAIText(element, line.slice(2));
         } else {
             element = document.createElement("p");
             formatAIText(element, line);
