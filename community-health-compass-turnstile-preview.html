@@ -251,7 +251,63 @@ function displayAIResponse(text) {
 
     const lines = String(text || "").split(/\r?\n/);
 
-    for (const rawLine of lines) {
+    const isTableRow = (line) => {
+    const trimmed = line.trim();
+    return trimmed.startsWith("|") &&
+           trimmed.endsWith("|") &&
+           trimmed.split("|").length >= 4;
+};
+
+const isSeparatorRow = (line) => {
+    return /^\|[\s:|-]+\|$/.test(line.trim());
+};
+    for (let i = 0; i < lines.length; i++) {
+    const rawLine = lines[i];
+
+    if (isTableRow(rawLine)) {
+        const table = document.createElement("table");
+        table.style.width = "100%";
+        table.style.borderCollapse = "collapse";
+        table.style.margin = "16px 0";
+
+        let rowNumber = 0;
+
+        while (i < lines.length && isTableRow(lines[i])) {
+            const row = lines[i];
+
+            if (!isSeparatorRow(row)) {
+                const tr = document.createElement("tr");
+
+                const cells = row.trim()
+                    .replace(/^\|/, "")
+                    .replace(/\|$/, "")
+                    .split("|");
+
+                cells.forEach(cell => {
+                    const td = document.createElement(
+                        rowNumber === 0 ? "th" : "td"
+                    );
+
+                    td.style.border = "1px solid #d2e2ed";
+                    td.style.padding = "10px";
+                    td.style.textAlign = "left";
+                    td.style.overflowWrap = "anywhere";
+
+                    formatAIText(td, cell.trim());
+                    tr.appendChild(td);
+                });
+
+                table.appendChild(tr);
+                rowNumber++;
+            }
+
+            i++;
+        }
+
+        panel.appendChild(table);
+        i--;
+        continue;
+    }
         const line = rawLine.trim();
 
         if (!line) continue;
